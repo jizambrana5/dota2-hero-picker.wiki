@@ -3,7 +3,7 @@
 <html>
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-		<title>Go Coverage Report</title>
+		<title>domain: Go Coverage Report</title>
 		<style>
 			body {
 				background: black;
@@ -55,26 +55,2321 @@
 			<div id="nav">
 				<select id="files">
 				
+				<option value="file0">github.com/jizambrana5/dota2-hero-picker/internal/pkg/domain/entities.go (62.9%)</option>
+				
+				<option value="file1">github.com/jizambrana5/dota2-hero-picker/internal/pkg/domain/hero/hero.go (69.9%)</option>
+				
+				<option value="file2">github.com/jizambrana5/dota2-hero-picker/internal/pkg/domain/hero/mocks/hero_mocks.go (48.3%)</option>
+				
+				<option value="file3">github.com/jizambrana5/dota2-hero-picker/internal/pkg/domain/hero/service.go (100.0%)</option>
+				
+				<option value="file4">github.com/jizambrana5/dota2-hero-picker/internal/pkg/lib/errors/catalog.go (100.0%)</option>
+				
+				<option value="file5">github.com/jizambrana5/dota2-hero-picker/internal/pkg/lib/logs/logs.go (77.8%)</option>
+				
+				<option value="file6">github.com/jizambrana5/dota2-hero-picker/internal/pkg/repository/benchmark/mocks/benchmark_mock.go (7.1%)</option>
+				
+				<option value="file7">github.com/jizambrana5/dota2-hero-picker/internal/pkg/repository/benchmark/repository.go (92.0%)</option>
+				
+				<option value="file8">github.com/jizambrana5/dota2-hero-picker/internal/pkg/repository/database/heroes.go (71.1%)</option>
+				
+				<option value="file9">github.com/jizambrana5/dota2-hero-picker/internal/pkg/repository/database/repository.go (87.5%)</option>
+				
+				<option value="file10">github.com/jizambrana5/dota2-hero-picker/internal/pkg/repository/dataset/dataset.go (90.0%)</option>
+				
+				<option value="file11">github.com/jizambrana5/dota2-hero-picker/internal/pkg/repository/dataset/repository.go (66.7%)</option>
+				
+				<option value="file12">github.com/jizambrana5/dota2-hero-picker/internal/pkg/rest/handler.go (50.0%)</option>
+				
+				<option value="file13">github.com/jizambrana5/dota2-hero-picker/internal/pkg/rest/hero.go (14.5%)</option>
+				
+				<option value="file14">github.com/jizambrana5/dota2-hero-picker/internal/pkg/rest/metrics.go (0.0%)</option>
+				
+				<option value="file15">github.com/jizambrana5/dota2-hero-picker/internal/pkg/rest/middleware.go (18.4%)</option>
+				
+				<option value="file16">github.com/jizambrana5/dota2-hero-picker/internal/pkg/rest/mocks/handler_mocks.go (7.1%)</option>
+				
+				<option value="file17">github.com/jizambrana5/dota2-hero-picker/internal/pkg/rest/routes.go (0.0%)</option>
+				
+				<option value="file18">github.com/jizambrana5/dota2-hero-picker/internal/pkg/rest/validators.go (0.0%)</option>
+				
 				</select>
 			</div>
 			<div id="legend">
 				<span>not tracked</span>
 			
-				<span class="cov0">no coverage</span>
-				<span class="cov1">low coverage</span>
-				<span class="cov2">*</span>
-				<span class="cov3">*</span>
-				<span class="cov4">*</span>
-				<span class="cov5">*</span>
-				<span class="cov6">*</span>
-				<span class="cov7">*</span>
-				<span class="cov8">*</span>
-				<span class="cov9">*</span>
-				<span class="cov10">high coverage</span>
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
 			
 			</div>
 		</div>
 		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package domain
+
+import (
+        "sort"
+        "strconv"
+        "strings"
+)
+
+const (
+        Carry     Role = "Carry"
+        Disabler  Role = "Disabler"
+        Durable   Role = "Durable"
+        Escape    Role = "Escape"
+        Initiator Role = "Initiator"
+        Nuker     Role = "Nuker"
+        Support   Role = "Support"
+
+        Herald   RankName = "herald"
+        Guardian RankName = "guardian"
+        Crusader RankName = "crusader"
+        Archon   RankName = "archon"
+        Legend   RankName = "legend"
+        Ancient  RankName = "ancient"
+
+        Agi Attribute = "agi"
+        Str Attribute = "str"
+        Int Attribute = "int"
+        All Attribute = "all"
+)
+
+type (
+        Hero struct {
+                HeroIndex        string    `json:"hero_index"`
+                PrimaryAttribute Attribute `json:"primary_attr"`
+                NameInGame       string    `json:"localized_name"`
+                Role             []Role    `json:"roles"`
+                WinRates         []Rank    `json:"win_rates"`
+        }
+
+        UserPreferences struct {
+                PrimaryAttribute Attribute `json:"primary_attribute" validate:"required,attribute"`
+                Roles            []Role    `json:"roles" validate:"required,dive,role"`
+                RankName         RankName  `json:"rank_name" validate:"required,rank_name"`
+        }
+        Heroes    []Hero
+        Role      string
+        RankName  string
+        Attribute string
+        Rank      struct {
+                Name RankName `json:"name"`
+                Rate float64  `json:"rate"`
+        }
+        FullHeroInfo struct {
+                Hero      Hero        `json:"hero"`
+                Benchmark interface{} `json:"benchmark"`
+        }
+)
+
+func (r Role) IsValid() bool <span class="cov0" title="0">{
+        return r == Carry || r == Disabler || r == Durable || r == Escape ||
+                r == Initiator || r == Nuker || r == Support
+}</span>
+
+func (r RankName) IsValid() bool <span class="cov0" title="0">{
+        return r == Herald || r == Guardian || r == Crusader || r == Archon ||
+                r == Legend || r == Ancient
+}</span>
+
+func (a Attribute) IsValid() bool <span class="cov0" title="0">{
+        return a == Int || a == Str || a == Agi || a == All
+}</span>
+
+func (h Heroes) SortHeroesByWinRate(rankName RankName) []Hero <span class="cov8" title="1">{
+        sort.Slice(h, func(i, j int) bool </span><span class="cov0" title="0">{
+                return h[i].GetWinRateForRank(rankName) &gt; h[j].GetWinRateForRank(rankName)
+        }</span>)
+        <span class="cov8" title="1">return h</span>
+}
+
+func (h Hero) GetWinRateForRank(rankName RankName) float64 <span class="cov0" title="0">{
+        for _, winRate := range h.WinRates </span><span class="cov0" title="0">{
+                if winRate.Name == rankName </span><span class="cov0" title="0">{
+                        return winRate.Rate
+                }</span>
+        }
+        <span class="cov0" title="0">return 0.0</span> // Return a default value if the rank name is not found
+}
+
+func BuildRoles(s string) []Role <span class="cov8" title="1">{
+        roleStr := strings.Replace(s, " ", "", -1)
+        singleRoles := strings.Split(roleStr, ",")
+        roles := make([]Role, 0)
+        for _, v := range singleRoles </span><span class="cov8" title="1">{
+                roles = append(roles, Role(v))
+        }</span>
+        <span class="cov8" title="1">return roles</span>
+}
+
+func BuildWinRates(h []string) ([]Rank, error) <span class="cov8" title="1">{
+        heraldWinRate, err := strconv.ParseFloat(h[6], 64)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">guardianWinRate, err := strconv.ParseFloat(h[9], 64)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">crusaderWinRate, err := strconv.ParseFloat(h[12], 64)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">archonWinRate, err := strconv.ParseFloat(h[15], 64)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">legendWinRate, err := strconv.ParseFloat(h[18], 64)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">ancientWinRate, err := strconv.ParseFloat(h[21], 64)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">return []Rank{
+                {
+                        Name: Herald,
+                        Rate: heraldWinRate,
+                },
+                {
+                        Name: Guardian,
+                        Rate: guardianWinRate,
+                },
+                {
+                        Name: Crusader,
+                        Rate: crusaderWinRate,
+                },
+                {
+                        Name: Archon,
+                        Rate: archonWinRate,
+                },
+                {
+                        Name: Legend,
+                        Rate: legendWinRate,
+                },
+                {
+                        Name: Ancient,
+                        Rate: ancientWinRate,
+                },
+        }, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package hero
+
+import (
+        "context"
+        "fmt"
+
+        "go.uber.org/zap"
+
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/domain"
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/lib/errors"
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/lib/logs"
+)
+
+type (
+        benchCn struct {
+                benchmark interface{}
+                err       error
+        }
+        heroCh struct {
+                hero domain.Hero
+                err  error
+        }
+)
+
+func (s Service) GetHero(ctx context.Context, id string) (domain.Hero, error) <span class="cov8" title="1">{
+        hero, err := s.storage.GetHero(ctx, id)
+        if err != nil </span><span class="cov8" title="1">{
+                return domain.Hero{}, errors.HeroNotFound
+        }</span>
+        <span class="cov8" title="1">return hero, nil</span>
+}
+
+func (s Service) GetAllHeroes(ctx context.Context) ([]domain.Hero, error) <span class="cov8" title="1">{
+        heroes, err := s.storage.GetAllHeroes(ctx)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, errors.HeroGetAll
+        }</span>
+        <span class="cov8" title="1">return heroes, nil</span>
+}
+
+func (s Service) GetHeroSuggestion(ctx context.Context, userPreferences domain.UserPreferences) ([]domain.Hero, error) <span class="cov8" title="1">{
+        heroes, err := s.storage.GetAllHeroes(ctx)
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, errors.HeroGetAll
+        }</span>
+        // Filter heroes based on user preferences
+        <span class="cov8" title="1">heroesToSort := filterHeroes(userPreferences, heroes)
+        return heroesToSort.SortHeroesByWinRate(userPreferences.RankName), nil</span>
+}
+
+func (s Service) GetDataSet(ctx context.Context) ([][]string, error) <span class="cov8" title="1">{
+        records, err := s.dataset.GetRecords(ctx)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, errors.GetDataSet
+        }</span>
+        <span class="cov8" title="1">return records, nil</span>
+}
+
+func (s Service) SaveHeroes(ctx context.Context) (err error) <span class="cov8" title="1">{
+        // 1. Get records from dataset.
+        dataset, err := s.dataset.GetRecords(ctx)
+        if err != nil </span><span class="cov8" title="1">{
+                return errors.GetDataSet
+        }</span>
+
+        // 2. Create chanel
+        <span class="cov8" title="1">heroCh := make(chan []string, len(dataset)-1)
+        heroErrCh := make(chan error, len(dataset)-1)
+        workers := 3
+        // 3. Create goroutines to process and save heroes into database concurrently.
+        for i := 0; i &lt;= workers; i++ </span><span class="cov8" title="1">{
+                go s.saveSingleHero(ctx, heroCh, heroErrCh)
+        }</span>
+
+        // 4. Iterate over dataset and send it to a channel to be processed.
+        <span class="cov8" title="1">for i, h := range dataset </span><span class="cov8" title="1">{
+                // skip column titles
+                if i == 0 </span><span class="cov8" title="1">{
+                        continue</span>
+                }
+                <span class="cov8" title="1">heroCh &lt;- h</span>
+        }
+        // 5. Close hero channel
+        <span class="cov8" title="1">close(heroCh)
+
+        // 6. Iterate over errors channel
+        heroErrors := make([]error, 0)
+
+        for j := 0; j &lt; len(dataset)-1; j++ </span><span class="cov8" title="1">{
+                e := &lt;-heroErrCh
+                if e != nil </span><span class="cov8" title="1">{
+                        heroErrors = append(heroErrors, e)
+                }</span>
+        }
+        /*for e := range heroErrCh {
+                if e != nil {
+                        heroErrors = append(heroErrors, e)
+                }
+        }
+        close(heroErrCh) */
+
+        <span class="cov8" title="1">if len(heroErrors) &gt; 0 </span><span class="cov8" title="1">{
+                logs.Logger.Error("save_all_heroes",
+                        zap.Error(fmt.Errorf("failed saved heroes publication: %v", heroErrors)))
+                return errors.SaveAllHeroes
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+
+func (s Service) saveSingleHero(ctx context.Context, heroCh chan []string, heroErrCh chan error) <span class="cov8" title="1">{
+        for h := range heroCh </span><span class="cov8" title="1">{
+                winRates, err := domain.BuildWinRates(h)
+                if err != nil </span><span class="cov8" title="1">{
+                        heroErrCh &lt;- errors.HeroSave
+                        continue</span>
+                }
+                <span class="cov8" title="1">hero := domain.Hero{
+                        HeroIndex:        h[0],
+                        PrimaryAttribute: domain.Attribute(h[2]),
+                        NameInGame:       h[1],
+                        Role:             domain.BuildRoles(h[3]),
+                        WinRates:         winRates,
+                }
+                heroErrCh &lt;- s.storage.SaveHero(ctx, hero)</span>
+        }
+}
+
+func (s Service) GetHeroBenchmark(ctx context.Context, id string) (interface{}, error) <span class="cov0" title="0">{
+        return s.benchmark.GetHeroBenchmark(ctx, id)
+}</span>
+
+func (s Service) GetFullHeroInfo(ctx context.Context, heroID string) (domain.FullHeroInfo, error) <span class="cov0" title="0">{
+        benchCh := s.getHeroBenchmark(ctx, heroID)
+        heroStorageCh := s.getHeroStorage(ctx, heroID)
+
+        var response domain.FullHeroInfo
+        for i := 0; i &lt; 2; i++ </span><span class="cov0" title="0">{
+                select </span>{
+                case msg := &lt;-benchCh:<span class="cov0" title="0">
+                        if msg.err != nil </span><span class="cov0" title="0">{
+                                return domain.FullHeroInfo{}, msg.err
+                        }</span>
+                        <span class="cov0" title="0">response.Benchmark = msg.benchmark</span>
+                case msg := &lt;-heroStorageCh:<span class="cov0" title="0">
+                        if msg.err != nil </span><span class="cov0" title="0">{
+                                return domain.FullHeroInfo{}, msg.err
+                        }</span>
+                        <span class="cov0" title="0">response.Hero = msg.hero</span>
+                }
+        }
+        <span class="cov0" title="0">return response, nil</span>
+}
+
+// Helper function to filter heroes based on user preferences
+func filterHeroes(preferences domain.UserPreferences, heroes []domain.Hero) domain.Heroes <span class="cov8" title="1">{
+        var filtered []domain.Hero
+        for _, hero := range heroes </span><span class="cov8" title="1">{
+                if hero.PrimaryAttribute == preferences.PrimaryAttribute </span><span class="cov8" title="1">{
+                        if hasAllRoles(hero.Role, preferences.Roles) </span><span class="cov8" title="1">{
+                                filtered = append(filtered, hero)
+                        }</span>
+                }
+        }
+        <span class="cov8" title="1">return filtered</span>
+}
+
+// Helper function to check if a hero has all specified roles
+func hasAllRoles(heroRoles []domain.Role, userRoles []domain.Role) bool <span class="cov8" title="1">{
+        for _, role := range userRoles </span><span class="cov8" title="1">{
+                if !contains(heroRoles, role) </span><span class="cov8" title="1">{
+                        return false
+                }</span>
+        }
+        <span class="cov8" title="1">return true</span>
+}
+
+// Helper function to check if a string is present in a slice of strings
+func contains(slice []domain.Role, str domain.Role) bool <span class="cov8" title="1">{
+        for _, s := range slice </span><span class="cov8" title="1">{
+                if s == str </span><span class="cov8" title="1">{
+                        return true
+                }</span>
+        }
+        <span class="cov8" title="1">return false</span>
+}
+
+func (s Service) getHeroBenchmark(ctx context.Context, heroID string) chan benchCn <span class="cov0" title="0">{
+        out := make(chan benchCn, 1)
+        go func() </span><span class="cov0" title="0">{
+                bench, err := s.benchmark.GetHeroBenchmark(ctx, heroID)
+                out &lt;- benchCn{
+                        benchmark: bench,
+                        err:       err,
+                }
+        }</span>()
+        <span class="cov0" title="0">return out</span>
+}
+
+func (s Service) getHeroStorage(ctx context.Context, heroID string) chan heroCh <span class="cov0" title="0">{
+        out := make(chan heroCh, 1)
+        go func() </span><span class="cov0" title="0">{
+                hero, err := s.storage.GetHero(ctx, heroID)
+                out &lt;- heroCh{
+                        hero: hero,
+                        err:  err,
+                }
+        }</span>()
+        <span class="cov0" title="0">return out</span>
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">// Code generated by moq; DO NOT EDIT.
+// github.com/matryer/moq
+
+package mocks
+
+import (
+        "context"
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/domain"
+        "sync"
+)
+
+// StorageMock is a mock implementation of hero.Storage.
+//
+//        func TestSomethingThatUsesStorage(t *testing.T) {
+//
+//                // make and configure a mocked hero.Storage
+//                mockedStorage := &amp;StorageMock{
+//                        GetAllHeroesFunc: func(ctx context.Context) ([]domain.Hero, error) {
+//                                panic("mock out the GetAllHeroes method")
+//                        },
+//                        GetHeroFunc: func(ctx context.Context, id string) (domain.Hero, error) {
+//                                panic("mock out the GetHero method")
+//                        },
+//                        SaveHeroFunc: func(ctx context.Context, hero domain.Hero) error {
+//                                panic("mock out the SaveHero method")
+//                        },
+//                }
+//
+//                // use mockedStorage in code that requires hero.Storage
+//                // and then make assertions.
+//
+//        }
+type StorageMock struct {
+        // GetAllHeroesFunc mocks the GetAllHeroes method.
+        GetAllHeroesFunc func(ctx context.Context) ([]domain.Hero, error)
+
+        // GetHeroFunc mocks the GetHero method.
+        GetHeroFunc func(ctx context.Context, id string) (domain.Hero, error)
+
+        // SaveHeroFunc mocks the SaveHero method.
+        SaveHeroFunc func(ctx context.Context, hero domain.Hero) error
+
+        // calls tracks calls to the methods.
+        calls struct {
+                // GetAllHeroes holds details about calls to the GetAllHeroes method.
+                GetAllHeroes []struct {
+                        // Ctx is the ctx argument value.
+                        Ctx context.Context
+                }
+                // GetHero holds details about calls to the GetHero method.
+                GetHero []struct {
+                        // Ctx is the ctx argument value.
+                        Ctx context.Context
+                        // ID is the id argument value.
+                        ID string
+                }
+                // SaveHero holds details about calls to the SaveHero method.
+                SaveHero []struct {
+                        // Ctx is the ctx argument value.
+                        Ctx context.Context
+                        // Hero is the hero argument value.
+                        Hero domain.Hero
+                }
+        }
+        lockGetAllHeroes sync.RWMutex
+        lockGetHero      sync.RWMutex
+        lockSaveHero     sync.RWMutex
+}
+
+// GetAllHeroes calls GetAllHeroesFunc.
+func (mock *StorageMock) GetAllHeroes(ctx context.Context) ([]domain.Hero, error) <span class="cov8" title="1">{
+        if mock.GetAllHeroesFunc == nil </span><span class="cov0" title="0">{
+                panic("StorageMock.GetAllHeroesFunc: method is nil but Storage.GetAllHeroes was just called")</span>
+        }
+        <span class="cov8" title="1">callInfo := struct {
+                Ctx context.Context
+        }{
+                Ctx: ctx,
+        }
+        mock.lockGetAllHeroes.Lock()
+        mock.calls.GetAllHeroes = append(mock.calls.GetAllHeroes, callInfo)
+        mock.lockGetAllHeroes.Unlock()
+        return mock.GetAllHeroesFunc(ctx)</span>
+}
+
+// GetAllHeroesCalls gets all the calls that were made to GetAllHeroes.
+// Check the length with:
+//
+//        len(mockedStorage.GetAllHeroesCalls())
+func (mock *StorageMock) GetAllHeroesCalls() []struct {
+        Ctx context.Context
+} <span class="cov0" title="0">{
+        var calls []struct {
+                Ctx context.Context
+        }
+        mock.lockGetAllHeroes.RLock()
+        calls = mock.calls.GetAllHeroes
+        mock.lockGetAllHeroes.RUnlock()
+        return calls
+}</span>
+
+// GetHero calls GetHeroFunc.
+func (mock *StorageMock) GetHero(ctx context.Context, id string) (domain.Hero, error) <span class="cov8" title="1">{
+        if mock.GetHeroFunc == nil </span><span class="cov0" title="0">{
+                panic("StorageMock.GetHeroFunc: method is nil but Storage.GetHero was just called")</span>
+        }
+        <span class="cov8" title="1">callInfo := struct {
+                Ctx context.Context
+                ID  string
+        }{
+                Ctx: ctx,
+                ID:  id,
+        }
+        mock.lockGetHero.Lock()
+        mock.calls.GetHero = append(mock.calls.GetHero, callInfo)
+        mock.lockGetHero.Unlock()
+        return mock.GetHeroFunc(ctx, id)</span>
+}
+
+// GetHeroCalls gets all the calls that were made to GetHero.
+// Check the length with:
+//
+//        len(mockedStorage.GetHeroCalls())
+func (mock *StorageMock) GetHeroCalls() []struct {
+        Ctx context.Context
+        ID  string
+} <span class="cov0" title="0">{
+        var calls []struct {
+                Ctx context.Context
+                ID  string
+        }
+        mock.lockGetHero.RLock()
+        calls = mock.calls.GetHero
+        mock.lockGetHero.RUnlock()
+        return calls
+}</span>
+
+// SaveHero calls SaveHeroFunc.
+func (mock *StorageMock) SaveHero(ctx context.Context, hero domain.Hero) error <span class="cov8" title="1">{
+        if mock.SaveHeroFunc == nil </span><span class="cov0" title="0">{
+                panic("StorageMock.SaveHeroFunc: method is nil but Storage.SaveHero was just called")</span>
+        }
+        <span class="cov8" title="1">callInfo := struct {
+                Ctx  context.Context
+                Hero domain.Hero
+        }{
+                Ctx:  ctx,
+                Hero: hero,
+        }
+        mock.lockSaveHero.Lock()
+        mock.calls.SaveHero = append(mock.calls.SaveHero, callInfo)
+        mock.lockSaveHero.Unlock()
+        return mock.SaveHeroFunc(ctx, hero)</span>
+}
+
+// SaveHeroCalls gets all the calls that were made to SaveHero.
+// Check the length with:
+//
+//        len(mockedStorage.SaveHeroCalls())
+func (mock *StorageMock) SaveHeroCalls() []struct {
+        Ctx  context.Context
+        Hero domain.Hero
+} <span class="cov8" title="1">{
+        var calls []struct {
+                Ctx  context.Context
+                Hero domain.Hero
+        }
+        mock.lockSaveHero.RLock()
+        calls = mock.calls.SaveHero
+        mock.lockSaveHero.RUnlock()
+        return calls
+}</span>
+
+// DatasetMock is a mock implementation of hero.Dataset.
+//
+//        func TestSomethingThatUsesDataset(t *testing.T) {
+//
+//                // make and configure a mocked hero.Dataset
+//                mockedDataset := &amp;DatasetMock{
+//                        GetRecordsFunc: func(ctx context.Context) ([][]string, error) {
+//                                panic("mock out the GetRecords method")
+//                        },
+//                }
+//
+//                // use mockedDataset in code that requires hero.Dataset
+//                // and then make assertions.
+//
+//        }
+type DatasetMock struct {
+        // GetRecordsFunc mocks the GetRecords method.
+        GetRecordsFunc func(ctx context.Context) ([][]string, error)
+
+        // calls tracks calls to the methods.
+        calls struct {
+                // GetRecords holds details about calls to the GetRecords method.
+                GetRecords []struct {
+                        // Ctx is the ctx argument value.
+                        Ctx context.Context
+                }
+        }
+        lockGetRecords sync.RWMutex
+}
+
+// GetRecords calls GetRecordsFunc.
+func (mock *DatasetMock) GetRecords(ctx context.Context) ([][]string, error) <span class="cov8" title="1">{
+        if mock.GetRecordsFunc == nil </span><span class="cov0" title="0">{
+                panic("DatasetMock.GetRecordsFunc: method is nil but Dataset.GetRecords was just called")</span>
+        }
+        <span class="cov8" title="1">callInfo := struct {
+                Ctx context.Context
+        }{
+                Ctx: ctx,
+        }
+        mock.lockGetRecords.Lock()
+        mock.calls.GetRecords = append(mock.calls.GetRecords, callInfo)
+        mock.lockGetRecords.Unlock()
+        return mock.GetRecordsFunc(ctx)</span>
+}
+
+// GetRecordsCalls gets all the calls that were made to GetRecords.
+// Check the length with:
+//
+//        len(mockedDataset.GetRecordsCalls())
+func (mock *DatasetMock) GetRecordsCalls() []struct {
+        Ctx context.Context
+} <span class="cov0" title="0">{
+        var calls []struct {
+                Ctx context.Context
+        }
+        mock.lockGetRecords.RLock()
+        calls = mock.calls.GetRecords
+        mock.lockGetRecords.RUnlock()
+        return calls
+}</span>
+
+// BenchmarkMock is a mock implementation of hero.Benchmark.
+//
+//        func TestSomethingThatUsesBenchmark(t *testing.T) {
+//
+//                // make and configure a mocked hero.Benchmark
+//                mockedBenchmark := &amp;BenchmarkMock{
+//                        GetHeroBenchmarkFunc: func(ctx context.Context, id string) (interface{}, error) {
+//                                panic("mock out the GetHeroBenchmark method")
+//                        },
+//                }
+//
+//                // use mockedBenchmark in code that requires hero.Benchmark
+//                // and then make assertions.
+//
+//        }
+type BenchmarkMock struct {
+        // GetHeroBenchmarkFunc mocks the GetHeroBenchmark method.
+        GetHeroBenchmarkFunc func(ctx context.Context, id string) (interface{}, error)
+
+        // calls tracks calls to the methods.
+        calls struct {
+                // GetHeroBenchmark holds details about calls to the GetHeroBenchmark method.
+                GetHeroBenchmark []struct {
+                        // Ctx is the ctx argument value.
+                        Ctx context.Context
+                        // ID is the id argument value.
+                        ID string
+                }
+        }
+        lockGetHeroBenchmark sync.RWMutex
+}
+
+// GetHeroBenchmark calls GetHeroBenchmarkFunc.
+func (mock *BenchmarkMock) GetHeroBenchmark(ctx context.Context, id string) (interface{}, error) <span class="cov0" title="0">{
+        if mock.GetHeroBenchmarkFunc == nil </span><span class="cov0" title="0">{
+                panic("BenchmarkMock.GetHeroBenchmarkFunc: method is nil but Benchmark.GetHeroBenchmark was just called")</span>
+        }
+        <span class="cov0" title="0">callInfo := struct {
+                Ctx context.Context
+                ID  string
+        }{
+                Ctx: ctx,
+                ID:  id,
+        }
+        mock.lockGetHeroBenchmark.Lock()
+        mock.calls.GetHeroBenchmark = append(mock.calls.GetHeroBenchmark, callInfo)
+        mock.lockGetHeroBenchmark.Unlock()
+        return mock.GetHeroBenchmarkFunc(ctx, id)</span>
+}
+
+// GetHeroBenchmarkCalls gets all the calls that were made to GetHeroBenchmark.
+// Check the length with:
+//
+//        len(mockedBenchmark.GetHeroBenchmarkCalls())
+func (mock *BenchmarkMock) GetHeroBenchmarkCalls() []struct {
+        Ctx context.Context
+        ID  string
+} <span class="cov0" title="0">{
+        var calls []struct {
+                Ctx context.Context
+                ID  string
+        }
+        mock.lockGetHeroBenchmark.RLock()
+        calls = mock.calls.GetHeroBenchmark
+        mock.lockGetHeroBenchmark.RUnlock()
+        return calls
+}</span>
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">//go:generate moq -pkg mocks -out ./mocks/hero_mocks.go -skip-ensure . Storage Dataset Benchmark
+package hero
+
+import (
+        "context"
+
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/domain"
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/rest"
+)
+
+type (
+        Service struct {
+                storage   Storage
+                dataset   Dataset
+                benchmark Benchmark
+        }
+        Storage interface {
+                GetHero(ctx context.Context, id string) (domain.Hero, error)
+                GetAllHeroes(ctx context.Context) ([]domain.Hero, error)
+                SaveHero(ctx context.Context, hero domain.Hero) error
+        }
+        Dataset interface {
+                GetRecords(ctx context.Context) ([][]string, error)
+        }
+        Benchmark interface {
+                GetHeroBenchmark(ctx context.Context, id string) (interface{}, error)
+        }
+)
+
+var _ rest.HeroService = (*Service)(nil)
+
+func NewService(storage Storage, dataset Dataset, benchmark Benchmark) *Service <span class="cov8" title="1">{
+        return &amp;Service{storage: storage, dataset: dataset, benchmark: benchmark}
+}</span>
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package errors
+
+import (
+        "fmt"
+        "net/http"
+)
+
+type CustomError interface {
+        error
+        HTTPCode() int
+        InternalCode() string
+}
+
+type AppError struct {
+        Err          error
+        httpCode     int
+        internalCode string
+}
+
+func (e AppError) Error() string <span class="cov8" title="1">{
+        return e.Err.Error()
+}</span>
+
+func (e AppError) HTTPCode() int <span class="cov8" title="1">{
+        return e.httpCode
+}</span>
+
+func (e AppError) InternalCode() string <span class="cov8" title="1">{
+        return e.internalCode
+}</span>
+
+var (
+        HeroGet         = AppError{Err: fmt.Errorf("error getting hero"), httpCode: http.StatusInternalServerError, internalCode: "error_getting_hero"}
+        HeroNotFound    = AppError{Err: fmt.Errorf("hero not found"), httpCode: http.StatusNotFound, internalCode: "hero_not_found"}
+        HeroGetAll      = AppError{Err: fmt.Errorf("error getting all heroes"), httpCode: http.StatusInternalServerError, internalCode: "error_getting_all_heroes"}
+        HeroSave        = AppError{Err: fmt.Errorf("error saving hero"), httpCode: http.StatusInternalServerError, internalCode: "error_saving_hero"}
+        SaveAllHeroes   = AppError{Err: fmt.Errorf("error saving all heroes"), httpCode: http.StatusInternalServerError, internalCode: "error_saving_all_heroes"}
+        ErrInvalidInput = AppError{Err: fmt.Errorf("invalid input"), httpCode: http.StatusBadRequest, internalCode: "invalid_input"}
+        GetDataSet      = AppError{Err: fmt.Errorf("error getting dataset"), httpCode: http.StatusInternalServerError, internalCode: "error_getting_dataset"}
+        WinRate         = AppError{Err: fmt.Errorf("error building winrates"), httpCode: http.StatusInternalServerError, internalCode: "error_building_winrates"}
+        Validators      = AppError{Err: fmt.Errorf("error building validators"), httpCode: http.StatusInternalServerError, internalCode: "error_building_validators"}
+)
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package logs
+
+import (
+        "log"
+
+        "go.uber.org/zap"
+        "go.uber.org/zap/zapcore"
+)
+
+var Logger *zap.Logger
+
+// InitLogger initializes the logger.
+func InitLogger(environment string) <span class="cov8" title="1">{
+        var cfg zap.Config
+
+        if environment == "development" </span><span class="cov8" title="1">{
+                cfg = zap.NewDevelopmentConfig()
+        }</span> else<span class="cov0" title="0"> {
+                cfg = zap.NewProductionConfig()
+        }</span>
+
+        <span class="cov8" title="1">cfg.EncoderConfig.EncodeTime = zapcore.ISO8601TimeEncoder
+        logger, err := cfg.Build()
+        if err != nil </span><span class="cov0" title="0">{
+                log.Panic("Failed to create logger: " + err.Error())
+        }</span>
+        <span class="cov8" title="1">Logger = logger</span>
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">// Code generated by moq; DO NOT EDIT.
+// github.com/matryer/moq
+
+package mocks
+
+import (
+        "github.com/gojek/heimdall/v7"
+        "io"
+        "net/http"
+        "sync"
+)
+
+// RequesterMock is a mock implementation of benchmark.Requester.
+//
+//        func TestSomethingThatUsesRequester(t *testing.T) {
+//
+//                // make and configure a mocked benchmark.Requester
+//                mockedRequester := &amp;RequesterMock{
+//                        AddPluginFunc: func(p heimdall.Plugin)  {
+//                                panic("mock out the AddPlugin method")
+//                        },
+//                        DeleteFunc: func(url string, headers http.Header) (*http.Response, error) {
+//                                panic("mock out the Delete method")
+//                        },
+//                        DoFunc: func(req *http.Request) (*http.Response, error) {
+//                                panic("mock out the Do method")
+//                        },
+//                        GetFunc: func(url string, headers http.Header) (*http.Response, error) {
+//                                panic("mock out the Get method")
+//                        },
+//                        PatchFunc: func(url string, body io.Reader, headers http.Header) (*http.Response, error) {
+//                                panic("mock out the Patch method")
+//                        },
+//                        PostFunc: func(url string, body io.Reader, headers http.Header) (*http.Response, error) {
+//                                panic("mock out the Post method")
+//                        },
+//                        PutFunc: func(url string, body io.Reader, headers http.Header) (*http.Response, error) {
+//                                panic("mock out the Put method")
+//                        },
+//                }
+//
+//                // use mockedRequester in code that requires benchmark.Requester
+//                // and then make assertions.
+//
+//        }
+type RequesterMock struct {
+        // AddPluginFunc mocks the AddPlugin method.
+        AddPluginFunc func(p heimdall.Plugin)
+
+        // DeleteFunc mocks the Delete method.
+        DeleteFunc func(url string, headers http.Header) (*http.Response, error)
+
+        // DoFunc mocks the Do method.
+        DoFunc func(req *http.Request) (*http.Response, error)
+
+        // GetFunc mocks the Get method.
+        GetFunc func(url string, headers http.Header) (*http.Response, error)
+
+        // PatchFunc mocks the Patch method.
+        PatchFunc func(url string, body io.Reader, headers http.Header) (*http.Response, error)
+
+        // PostFunc mocks the Post method.
+        PostFunc func(url string, body io.Reader, headers http.Header) (*http.Response, error)
+
+        // PutFunc mocks the Put method.
+        PutFunc func(url string, body io.Reader, headers http.Header) (*http.Response, error)
+
+        // calls tracks calls to the methods.
+        calls struct {
+                // AddPlugin holds details about calls to the AddPlugin method.
+                AddPlugin []struct {
+                        // P is the p argument value.
+                        P heimdall.Plugin
+                }
+                // Delete holds details about calls to the Delete method.
+                Delete []struct {
+                        // URL is the url argument value.
+                        URL string
+                        // Headers is the headers argument value.
+                        Headers http.Header
+                }
+                // Do holds details about calls to the Do method.
+                Do []struct {
+                        // Req is the req argument value.
+                        Req *http.Request
+                }
+                // Get holds details about calls to the Get method.
+                Get []struct {
+                        // URL is the url argument value.
+                        URL string
+                        // Headers is the headers argument value.
+                        Headers http.Header
+                }
+                // Patch holds details about calls to the Patch method.
+                Patch []struct {
+                        // URL is the url argument value.
+                        URL string
+                        // Body is the body argument value.
+                        Body io.Reader
+                        // Headers is the headers argument value.
+                        Headers http.Header
+                }
+                // Post holds details about calls to the Post method.
+                Post []struct {
+                        // URL is the url argument value.
+                        URL string
+                        // Body is the body argument value.
+                        Body io.Reader
+                        // Headers is the headers argument value.
+                        Headers http.Header
+                }
+                // Put holds details about calls to the Put method.
+                Put []struct {
+                        // URL is the url argument value.
+                        URL string
+                        // Body is the body argument value.
+                        Body io.Reader
+                        // Headers is the headers argument value.
+                        Headers http.Header
+                }
+        }
+        lockAddPlugin sync.RWMutex
+        lockDelete    sync.RWMutex
+        lockDo        sync.RWMutex
+        lockGet       sync.RWMutex
+        lockPatch     sync.RWMutex
+        lockPost      sync.RWMutex
+        lockPut       sync.RWMutex
+}
+
+// AddPlugin calls AddPluginFunc.
+func (mock *RequesterMock) AddPlugin(p heimdall.Plugin) <span class="cov0" title="0">{
+        if mock.AddPluginFunc == nil </span><span class="cov0" title="0">{
+                panic("RequesterMock.AddPluginFunc: method is nil but Requester.AddPlugin was just called")</span>
+        }
+        <span class="cov0" title="0">callInfo := struct {
+                P heimdall.Plugin
+        }{
+                P: p,
+        }
+        mock.lockAddPlugin.Lock()
+        mock.calls.AddPlugin = append(mock.calls.AddPlugin, callInfo)
+        mock.lockAddPlugin.Unlock()
+        mock.AddPluginFunc(p)</span>
+}
+
+// AddPluginCalls gets all the calls that were made to AddPlugin.
+// Check the length with:
+//
+//        len(mockedRequester.AddPluginCalls())
+func (mock *RequesterMock) AddPluginCalls() []struct {
+        P heimdall.Plugin
+} <span class="cov0" title="0">{
+        var calls []struct {
+                P heimdall.Plugin
+        }
+        mock.lockAddPlugin.RLock()
+        calls = mock.calls.AddPlugin
+        mock.lockAddPlugin.RUnlock()
+        return calls
+}</span>
+
+// Delete calls DeleteFunc.
+func (mock *RequesterMock) Delete(url string, headers http.Header) (*http.Response, error) <span class="cov0" title="0">{
+        if mock.DeleteFunc == nil </span><span class="cov0" title="0">{
+                panic("RequesterMock.DeleteFunc: method is nil but Requester.Delete was just called")</span>
+        }
+        <span class="cov0" title="0">callInfo := struct {
+                URL     string
+                Headers http.Header
+        }{
+                URL:     url,
+                Headers: headers,
+        }
+        mock.lockDelete.Lock()
+        mock.calls.Delete = append(mock.calls.Delete, callInfo)
+        mock.lockDelete.Unlock()
+        return mock.DeleteFunc(url, headers)</span>
+}
+
+// DeleteCalls gets all the calls that were made to Delete.
+// Check the length with:
+//
+//        len(mockedRequester.DeleteCalls())
+func (mock *RequesterMock) DeleteCalls() []struct {
+        URL     string
+        Headers http.Header
+} <span class="cov0" title="0">{
+        var calls []struct {
+                URL     string
+                Headers http.Header
+        }
+        mock.lockDelete.RLock()
+        calls = mock.calls.Delete
+        mock.lockDelete.RUnlock()
+        return calls
+}</span>
+
+// Do calls DoFunc.
+func (mock *RequesterMock) Do(req *http.Request) (*http.Response, error) <span class="cov8" title="1">{
+        if mock.DoFunc == nil </span><span class="cov0" title="0">{
+                panic("RequesterMock.DoFunc: method is nil but Requester.Do was just called")</span>
+        }
+        <span class="cov8" title="1">callInfo := struct {
+                Req *http.Request
+        }{
+                Req: req,
+        }
+        mock.lockDo.Lock()
+        mock.calls.Do = append(mock.calls.Do, callInfo)
+        mock.lockDo.Unlock()
+        return mock.DoFunc(req)</span>
+}
+
+// DoCalls gets all the calls that were made to Do.
+// Check the length with:
+//
+//        len(mockedRequester.DoCalls())
+func (mock *RequesterMock) DoCalls() []struct {
+        Req *http.Request
+} <span class="cov0" title="0">{
+        var calls []struct {
+                Req *http.Request
+        }
+        mock.lockDo.RLock()
+        calls = mock.calls.Do
+        mock.lockDo.RUnlock()
+        return calls
+}</span>
+
+// Get calls GetFunc.
+func (mock *RequesterMock) Get(url string, headers http.Header) (*http.Response, error) <span class="cov0" title="0">{
+        if mock.GetFunc == nil </span><span class="cov0" title="0">{
+                panic("RequesterMock.GetFunc: method is nil but Requester.Get was just called")</span>
+        }
+        <span class="cov0" title="0">callInfo := struct {
+                URL     string
+                Headers http.Header
+        }{
+                URL:     url,
+                Headers: headers,
+        }
+        mock.lockGet.Lock()
+        mock.calls.Get = append(mock.calls.Get, callInfo)
+        mock.lockGet.Unlock()
+        return mock.GetFunc(url, headers)</span>
+}
+
+// GetCalls gets all the calls that were made to Get.
+// Check the length with:
+//
+//        len(mockedRequester.GetCalls())
+func (mock *RequesterMock) GetCalls() []struct {
+        URL     string
+        Headers http.Header
+} <span class="cov0" title="0">{
+        var calls []struct {
+                URL     string
+                Headers http.Header
+        }
+        mock.lockGet.RLock()
+        calls = mock.calls.Get
+        mock.lockGet.RUnlock()
+        return calls
+}</span>
+
+// Patch calls PatchFunc.
+func (mock *RequesterMock) Patch(url string, body io.Reader, headers http.Header) (*http.Response, error) <span class="cov0" title="0">{
+        if mock.PatchFunc == nil </span><span class="cov0" title="0">{
+                panic("RequesterMock.PatchFunc: method is nil but Requester.Patch was just called")</span>
+        }
+        <span class="cov0" title="0">callInfo := struct {
+                URL     string
+                Body    io.Reader
+                Headers http.Header
+        }{
+                URL:     url,
+                Body:    body,
+                Headers: headers,
+        }
+        mock.lockPatch.Lock()
+        mock.calls.Patch = append(mock.calls.Patch, callInfo)
+        mock.lockPatch.Unlock()
+        return mock.PatchFunc(url, body, headers)</span>
+}
+
+// PatchCalls gets all the calls that were made to Patch.
+// Check the length with:
+//
+//        len(mockedRequester.PatchCalls())
+func (mock *RequesterMock) PatchCalls() []struct {
+        URL     string
+        Body    io.Reader
+        Headers http.Header
+} <span class="cov0" title="0">{
+        var calls []struct {
+                URL     string
+                Body    io.Reader
+                Headers http.Header
+        }
+        mock.lockPatch.RLock()
+        calls = mock.calls.Patch
+        mock.lockPatch.RUnlock()
+        return calls
+}</span>
+
+// Post calls PostFunc.
+func (mock *RequesterMock) Post(url string, body io.Reader, headers http.Header) (*http.Response, error) <span class="cov0" title="0">{
+        if mock.PostFunc == nil </span><span class="cov0" title="0">{
+                panic("RequesterMock.PostFunc: method is nil but Requester.Post was just called")</span>
+        }
+        <span class="cov0" title="0">callInfo := struct {
+                URL     string
+                Body    io.Reader
+                Headers http.Header
+        }{
+                URL:     url,
+                Body:    body,
+                Headers: headers,
+        }
+        mock.lockPost.Lock()
+        mock.calls.Post = append(mock.calls.Post, callInfo)
+        mock.lockPost.Unlock()
+        return mock.PostFunc(url, body, headers)</span>
+}
+
+// PostCalls gets all the calls that were made to Post.
+// Check the length with:
+//
+//        len(mockedRequester.PostCalls())
+func (mock *RequesterMock) PostCalls() []struct {
+        URL     string
+        Body    io.Reader
+        Headers http.Header
+} <span class="cov0" title="0">{
+        var calls []struct {
+                URL     string
+                Body    io.Reader
+                Headers http.Header
+        }
+        mock.lockPost.RLock()
+        calls = mock.calls.Post
+        mock.lockPost.RUnlock()
+        return calls
+}</span>
+
+// Put calls PutFunc.
+func (mock *RequesterMock) Put(url string, body io.Reader, headers http.Header) (*http.Response, error) <span class="cov0" title="0">{
+        if mock.PutFunc == nil </span><span class="cov0" title="0">{
+                panic("RequesterMock.PutFunc: method is nil but Requester.Put was just called")</span>
+        }
+        <span class="cov0" title="0">callInfo := struct {
+                URL     string
+                Body    io.Reader
+                Headers http.Header
+        }{
+                URL:     url,
+                Body:    body,
+                Headers: headers,
+        }
+        mock.lockPut.Lock()
+        mock.calls.Put = append(mock.calls.Put, callInfo)
+        mock.lockPut.Unlock()
+        return mock.PutFunc(url, body, headers)</span>
+}
+
+// PutCalls gets all the calls that were made to Put.
+// Check the length with:
+//
+//        len(mockedRequester.PutCalls())
+func (mock *RequesterMock) PutCalls() []struct {
+        URL     string
+        Body    io.Reader
+        Headers http.Header
+} <span class="cov0" title="0">{
+        var calls []struct {
+                URL     string
+                Body    io.Reader
+                Headers http.Header
+        }
+        mock.lockPut.RLock()
+        calls = mock.calls.Put
+        mock.lockPut.RUnlock()
+        return calls
+}</span>
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">//go:generate moq -pkg mocks -out ./mocks/benchmark_mock.go -skip-ensure . Requester
+package benchmark
+
+import (
+        "context"
+        "encoding/json"
+        "fmt"
+        "net/http"
+        "net/url"
+        "time"
+
+        "github.com/gojek/heimdall/v7"
+        "github.com/gojek/heimdall/v7/httpclient"
+
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/domain/hero"
+)
+
+type (
+        Requester heimdall.Client
+        Config    struct {
+                Timeout  time.Duration `json:"timeout"`
+                BasePath string        `json:"base_path"`
+                Retries  int           `json:"retries"`
+        }
+
+        Repository struct {
+                BasePath string
+                Client   heimdall.Client
+        }
+)
+
+var _ hero.Benchmark = (*Repository)(nil)
+
+func NewRepository(config Config) *Repository <span class="cov8" title="1">{
+        initalTimeout := 2 * time.Millisecond         // Inital timeout
+        maxTimeout := 90000000 * time.Millisecond     // Max time out
+        exponentFactor := 2.0                         // Multiplier
+        maximumJitterInterval := 2 * time.Millisecond // Max jitter interval. It must be more than 1*time.Millisecond
+
+        // Retrier
+        backoff := heimdall.NewExponentialBackoff(initalTimeout, maxTimeout, exponentFactor, maximumJitterInterval)
+
+        // Create a new retry mechanism with the backoff
+        retrier := heimdall.NewRetrier(backoff)
+
+        // Create a new client, sets the retry mechanism, and the number of times you would like to retry
+        client := httpclient.NewClient(
+                httpclient.WithHTTPTimeout(config.Timeout),
+                httpclient.WithRetrier(retrier),
+                httpclient.WithRetryCount(config.Retries),
+        )
+
+        return &amp;Repository{Client: client, BasePath: config.BasePath}
+}</span>
+
+func (r Repository) GetHeroBenchmark(ctx context.Context, id string) (interface{}, error) <span class="cov8" title="1">{
+        // Create a URL object and add query parameters
+        url, err := url.Parse(r.BasePath)
+        if err != nil </span><span class="cov0" title="0">{
+                // Handle error
+                return nil, fmt.Errorf("error making API url: %v", err)
+        }</span>
+
+        // Add the hero ID as a query parameter
+        <span class="cov8" title="1">query := url.Query()
+        query.Add("hero_id", id) // Replace "123" with the actual hero ID
+        url.RawQuery = query.Encode()
+
+        // Create an HTTP request
+        req, _ := http.NewRequest("GET", url.String(), nil)
+
+        // Make the request using Heimdall
+        resp, err := r.Client.Do(req)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("error making API request: %v", err)
+        }</span>
+        <span class="cov8" title="1">defer resp.Body.Close()
+
+        // Handle the response
+        if resp.StatusCode == http.StatusOK </span><span class="cov8" title="1">{
+                // Create a map to store the JSON response
+                var data map[string]interface{}
+
+                // Parse the JSON response into the map
+                if err = json.NewDecoder(resp.Body).Decode(&amp;data); err != nil </span><span class="cov8" title="1">{
+                        return nil, fmt.Errorf("error decoding JSON response: %v", err)
+                }</span>
+
+                // Now you can return the data as an interface{}
+                <span class="cov8" title="1">return data, nil</span>
+        } else<span class="cov8" title="1"> {
+                return nil, fmt.Errorf("API request failed with status code: %d", resp.StatusCode)
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package database
+
+import (
+        "context"
+        "encoding/json"
+        "fmt"
+        "sort"
+
+        "github.com/redis/go-redis/v9"
+
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/domain"
+)
+
+func (r *Repository) GetHero(ctx context.Context, id string) (domain.Hero, error) <span class="cov8" title="1">{
+        heroJSON, err := r.rdb.Get(ctx, id).Result()
+        if err == redis.Nil </span><span class="cov0" title="0">{
+                return domain.Hero{}, err
+        }</span> else<span class="cov8" title="1"> if err != nil </span><span class="cov8" title="1">{
+                return domain.Hero{}, fmt.Errorf("failed to get hero from Redis: %w", err)
+        }</span>
+
+        // Only attempt to deserialize if there's content.
+        <span class="cov8" title="1">var hero domain.Hero
+        if heroJSON != "" </span><span class="cov8" title="1">{
+                err = json.Unmarshal([]byte(heroJSON), &amp;hero)
+                if err != nil </span><span class="cov8" title="1">{
+                        fmt.Println("Error deserializing JSON:", err)
+                        return domain.Hero{}, fmt.Errorf("failed to get hero from Redis: %w", err)
+                }</span>
+
+        } else<span class="cov8" title="1"> {
+                fmt.Println("No JSON data retrieved")
+                return domain.Hero{}, fmt.Errorf("no JSON data retrieved: %w", err)
+        }</span>
+        <span class="cov8" title="1">return hero, nil</span>
+}
+
+func (r *Repository) GetAllHeroes(ctx context.Context) ([]domain.Hero, error) <span class="cov8" title="1">{
+        keys, err := r.rdb.Keys(ctx, "*").Result()
+        if err != nil </span><span class="cov8" title="1">{
+                return nil, fmt.Errorf("failed to fetch hero keys from Redis: %w", err)
+        }</span>
+
+        // Sort the keys
+        <span class="cov8" title="1">sort.Strings(keys)
+
+        var heroes []domain.Hero
+        for _, key := range keys </span><span class="cov8" title="1">{
+                heroJSON, err := r.rdb.Get(ctx, key).Bytes()
+                if err != nil </span><span class="cov8" title="1">{
+                        return nil, fmt.Errorf("failed to get hero from Redis: %w", err)
+                }</span>
+
+                <span class="cov8" title="1">var hero domain.Hero
+                if err := json.Unmarshal(heroJSON, &amp;hero); err != nil </span><span class="cov8" title="1">{
+                        return nil, fmt.Errorf("failed to unmarshal hero data: %w", err)
+                }</span>
+
+                <span class="cov8" title="1">heroes = append(heroes, hero)</span>
+        }
+        <span class="cov8" title="1">return heroes, nil</span>
+}
+
+func (r *Repository) SaveHero(ctx context.Context, hero domain.Hero) error <span class="cov0" title="0">{
+        // Convert hero struct to JSON string
+        heroJSON, err := json.Marshal(hero)
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Println("Error marshaling hero:", err)
+                return err
+        }</span>
+        // Save hero data as a Redis string value
+        <span class="cov0" title="0">_, err = r.rdb.Set(ctx, hero.HeroIndex, heroJSON, 0).Result()
+        if err != nil </span><span class="cov0" title="0">{
+                fmt.Println("Error saving hero:", err)
+                return err
+        }</span>
+
+        <span class="cov0" title="0">fmt.Println("Hero saved successfully")
+        return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package database
+
+import (
+        "context"
+        "fmt"
+        "time"
+
+        "github.com/redis/go-redis/v9"
+
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/domain/hero"
+)
+
+// RedisConfig holds the configuration needed to connect to Redis.
+type RedisConfig struct {
+        Addr     string
+        Password string
+        DB       int
+        Timeout  time.Duration
+}
+
+type Repository struct {
+        rdb Database
+}
+
+type Database interface {
+        Get(ctx context.Context, key string) *redis.StringCmd
+        Keys(ctx context.Context, pattern string) *redis.StringSliceCmd
+        Ping(ctx context.Context) *redis.StatusCmd
+        Set(ctx context.Context, key string, value interface{}, expiration time.Duration) *redis.StatusCmd
+}
+
+var _ hero.Storage = (*Repository)(nil)
+
+func NewRepository(config RedisConfig) *Repository <span class="cov8" title="1">{
+        rdb := redis.NewClient(&amp;redis.Options{
+                Addr:     config.Addr,
+                Password: config.Password,
+                DB:       config.DB,
+        })
+
+        ctx, cancel := context.WithTimeout(context.Background(), config.Timeout)
+        defer cancel()
+        _, err := rdb.Ping(ctx).Result()
+        if err != nil </span><span class="cov8" title="1">{
+                panic(fmt.Sprintf("failed to connect to Redis: %v", err))</span>
+        }
+
+        <span class="cov0" title="0">return &amp;Repository{
+                rdb: rdb,
+        }</span>
+}
+
+func NewCustomRepository(db Database) *Repository <span class="cov8" title="1">{
+        return &amp;Repository{
+                rdb: db,
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">package dataset
+
+import (
+        "context"
+        "encoding/csv"
+        "os"
+
+        "go.uber.org/zap"
+
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/lib/logs"
+)
+
+func (r Repository) GetRecords(ctx context.Context) ([][]string, error) <span class="cov8" title="1">{
+        fd, err := os.Open(r.FilePath)
+        if err != nil </span><span class="cov8" title="1">{
+                logs.Logger.Info("error", zap.Error(err))
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">defer fd.Close()
+        fileReader := csv.NewReader(fd)
+        records, err := fileReader.ReadAll()
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">return records, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">package dataset
+
+import (
+        "log"
+
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/domain/hero"
+)
+
+type (
+        Repository struct {
+                FilePath string
+        }
+)
+
+var _ hero.Dataset = (*Repository)(nil)
+
+func NewRepository(filePath string) *Repository <span class="cov8" title="1">{
+        if filePath == "" </span><span class="cov0" title="0">{
+                log.Panic("Empty dataset file path")
+        }</span>
+        <span class="cov8" title="1">return &amp;Repository{FilePath: filePath}</span>
+}
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">//go:generate moq -pkg mocks -out ./mocks/handler_mocks.go -skip-ensure . HeroService
+package rest
+
+import (
+        "context"
+        "net/http"
+
+        "github.com/gin-gonic/gin"
+
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/domain"
+)
+
+type Handler struct {
+        heroService HeroService
+}
+
+type HeroService interface {
+        GetHero(ctx context.Context, id string) (domain.Hero, error)
+        GetAllHeroes(ctx context.Context) ([]domain.Hero, error)
+        GetDataSet(ctx context.Context) ([][]string, error)
+        GetHeroSuggestion(ctx context.Context, preferences domain.UserPreferences) ([]domain.Hero, error)
+        SaveHeroes(ctx context.Context) error
+        GetHeroBenchmark(ctx context.Context, heroID string) (interface{}, error)
+        GetFullHeroInfo(ctx context.Context, heroID string) (domain.FullHeroInfo, error)
+}
+
+func NewHandler(heroService HeroService) *Handler <span class="cov8" title="1">{
+        return &amp;Handler{
+                heroService: heroService,
+        }
+}</span>
+
+func (h *Handler) Ping(c *gin.Context) <span class="cov0" title="0">{
+        c.JSON(http.StatusOK, "pong")
+}</span>
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">package rest
+
+import (
+        "bytes"
+        "encoding/csv"
+        "net/http"
+
+        "github.com/gin-gonic/gin"
+        "github.com/go-playground/validator/v10"
+
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/domain"
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/lib/errors"
+)
+
+// GetHero Handler function to fetch a hero by index
+func (h *Handler) GetHero(c *gin.Context) <span class="cov8" title="1">{
+        id := c.Param("id")
+        hero, err := h.heroService.GetHero(c, id)
+        if err != nil </span><span class="cov8" title="1">{
+                handleError(c, err)
+                return
+        }</span>
+        <span class="cov8" title="1">c.JSON(http.StatusOK, hero)</span>
+}
+
+// GetAllHeroes Handler function to fetch all heroes
+func (h *Handler) GetAllHeroes(c *gin.Context) <span class="cov0" title="0">{
+        heroes, err := h.heroService.GetAllHeroes(c)
+        if err != nil </span><span class="cov0" title="0">{
+                handleError(c, err)
+                return
+        }</span>
+        <span class="cov0" title="0">c.JSON(http.StatusOK, heroes)</span>
+}
+
+// GetDataSet Handler function to obtain the original data from the dataset
+func (h *Handler) GetDataSet(c *gin.Context) <span class="cov0" title="0">{
+        dataset, err := h.heroService.GetDataSet(c)
+        if err != nil </span><span class="cov0" title="0">{
+                handleError(c, err)
+                return
+        }</span>
+        <span class="cov0" title="0">csvBuffer := new(bytes.Buffer)
+        writer := csv.NewWriter(csvBuffer)
+        err = writer.WriteAll(dataset)
+        if err != nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusInternalServerError, gin.H{"error": "write all dataset"})
+                return
+        }</span>
+        <span class="cov0" title="0">c.JSON(http.StatusOK, dataset)</span>
+}
+
+// GetHeroSuggestion Handler function to suggest a random hero based on user preferences
+func (h *Handler) GetHeroSuggestion(c *gin.Context) <span class="cov0" title="0">{
+        var userPreferences domain.UserPreferences
+        // Bind the JSON data from the request body to userPreferences struct
+        if err := c.ShouldBindJSON(&amp;userPreferences); err != nil </span><span class="cov0" title="0">{
+                // Handle validation errors
+                errorMsgs := handleShouldBindJSONErrors(err.(validator.ValidationErrors))
+                c.JSON(http.StatusBadRequest, gin.H{
+                        "errors": errorMsgs,
+                })
+                return
+        }</span>
+
+        <span class="cov0" title="0">heroSuggestion, err := h.heroService.GetHeroSuggestion(c, userPreferences)
+        if err != nil </span><span class="cov0" title="0">{
+                handleError(c, err)
+                return
+        }</span>
+        <span class="cov0" title="0">if heroSuggestion == nil </span><span class="cov0" title="0">{
+                c.JSON(http.StatusNotFound, gin.H{"message": "No hero found matching the criteria"})
+                return
+        }</span>
+        <span class="cov0" title="0">c.JSON(http.StatusOK, heroSuggestion)</span>
+}
+
+// SaveHeroes Handler function to save all dataset record into the database
+func (h *Handler) SaveHeroes(c *gin.Context) <span class="cov0" title="0">{
+        err := h.heroService.SaveHeroes(c)
+        if err != nil </span><span class="cov0" title="0">{
+                handleError(c, err)
+                return
+        }</span>
+        <span class="cov0" title="0">c.JSON(http.StatusOK, nil)</span>
+}
+
+func (h *Handler) GetHeroBenchmark(c *gin.Context) <span class="cov0" title="0">{
+        id := c.Param("id")
+        hero, err := h.heroService.GetHeroBenchmark(c, id)
+        if err != nil </span><span class="cov0" title="0">{
+                handleError(c, err)
+                return
+        }</span>
+        <span class="cov0" title="0">c.JSON(http.StatusOK, hero)</span>
+}
+
+func (h *Handler) GetFullHeroInfo(c *gin.Context) <span class="cov0" title="0">{
+        id := c.Param("id")
+        hero, err := h.heroService.GetFullHeroInfo(c, id)
+        if err != nil </span><span class="cov0" title="0">{
+                handleError(c, err)
+                return
+        }</span>
+        <span class="cov0" title="0">c.JSON(http.StatusOK, hero)</span>
+}
+
+func handleError(c *gin.Context, err error) <span class="cov8" title="1">{
+        if customErr, ok := err.(errors.CustomError); ok </span><span class="cov8" title="1">{
+                c.JSON(customErr.HTTPCode(), gin.H{"code": customErr.InternalCode(), "message": customErr.Error()})
+        }</span> else<span class="cov0" title="0"> {
+                c.JSON(http.StatusInternalServerError, gin.H{"error": "Internal server error"})
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">package rest
+
+import (
+        "github.com/gin-gonic/gin"
+)
+
+func ConfigureMetrics(r *gin.Engine) {<span class="cov0" title="0">
+        // Add the Prometheus metrics endpoint to your Gin router
+
+}</span>
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">package rest
+
+import (
+        "os"
+        "time"
+
+        "github.com/gin-gonic/gin"
+        "github.com/google/uuid"
+        "github.com/prometheus/client_golang/prometheus"
+        "go.uber.org/zap"
+        "go.uber.org/zap/zapcore"
+)
+
+const dateFormat = "2006-01-02T15:04:05"
+
+var (
+        httpRequestsTotal = prometheus.NewCounterVec(
+                prometheus.CounterOpts{
+                        Name: "http_requests_total",
+                        Help: "Total number of HTTP requests.",
+                },
+                []string{"method", "path", "status"},
+        )
+        httpRequestDuration = prometheus.NewHistogramVec(
+                prometheus.HistogramOpts{
+                        Name: "http_request_duration_seconds",
+                        Help: "Duration of HTTP requests in seconds.",
+                },
+                []string{"method", "path"},
+        )
+)
+
+func setupLogger() (*zap.Logger, error) <span class="cov0" title="0">{
+        // Check the environment (e.g., "development" or "production")
+        env := os.Getenv("ENVIRONMENT")
+
+        // Configure the logger differently based on the environment
+        var logger *zap.Logger
+        var err error
+
+        if env == "development" </span><span class="cov0" title="0">{
+                // Development environment configuration
+                encoderConfig := zap.NewDevelopmentEncoderConfig()
+                encoderConfig.EncodeTime = zapcore.TimeEncoderOfLayout(dateFormat)
+                core := zapcore.NewCore(
+                        zapcore.NewConsoleEncoder(encoderConfig),
+                        zapcore.AddSync(os.Stdout),
+                        zap.DebugLevel,
+                )
+                logger = zap.New(core, zap.AddCaller())
+        }</span> else<span class="cov0" title="0"> {
+                // Production environment configuration
+                encoderConfig := zap.NewProductionEncoderConfig()
+                encoderConfig.EncodeTime = zapcore.TimeEncoderOfLayout(dateFormat)
+                core := zapcore.NewCore(
+                        zapcore.NewJSONEncoder(encoderConfig),
+                        zapcore.AddSync(os.Stdout),
+                        zap.InfoLevel,
+                )
+                logger = zap.New(core)
+        }</span>
+
+        <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
+                panic("Failed to create logger: " + err.Error())</span>
+        }
+        <span class="cov0" title="0">defer logger.Sync() // nolint
+
+        logger.Info("Logger initialized", zap.String("environment", env))
+        return logger, nil</span>
+}
+
+func loggingMiddleware(logger *zap.Logger) gin.HandlerFunc <span class="cov8" title="1">{
+        return func(c *gin.Context) </span><span class="cov8" title="1">{
+                // Start a timer to measure request processing time
+                startTime := time.Now()
+
+                // Generate a unique request ID
+                requestID := uuid.New().String()
+
+                // Log the incoming request with date and time
+                logger.Info("Incoming Request",
+                        zap.String("request_id", requestID),
+                        zap.String("method", c.Request.Method),
+                        zap.String("path", c.FullPath()),
+                        zap.Time("timestamp", startTime), // Include date and time
+                )
+
+                // Store the request ID in the context for future use
+                c.Set("request_id", requestID)
+
+                // Continue processing the request
+                c.Next()
+
+                // Log the response and processing time
+                logger.Info("Response",
+                        zap.String("request_id", requestID),
+                        zap.Int("status_code", c.Writer.Status()),
+                        zap.Duration("processing_time", time.Since(startTime)),
+                        zap.Time("timestamp", time.Now()), // Include date and time
+                )
+        }</span>
+}
+
+func MetricsMiddleware() gin.HandlerFunc <span class="cov0" title="0">{
+        // Register the counter with Prometheus
+        prometheus.MustRegister(httpRequestsTotal, httpRequestDuration)
+        return func(c *gin.Context) </span><span class="cov0" title="0">{
+                startTime := time.Now()
+
+                // Process the request
+                c.Next()
+
+                // Calculate request duration
+                duration := time.Since(startTime).Seconds()
+
+                // Increment the total requests counter
+                // Use the getStatusString function to get the string representation of the status code.
+                httpRequestsTotal.WithLabelValues(c.Request.Method, c.FullPath(), getStatusString(c.Writer.Status())).Inc()
+
+                // Observe request duration
+                httpRequestDuration.WithLabelValues(c.Request.Method, c.FullPath()).Observe(duration)
+        }</span>
+}
+
+// Define a function to map integer status codes to string representations.
+func getStatusString(status int) string <span class="cov0" title="0">{
+        switch status </span>{
+        case 200:<span class="cov0" title="0">
+                return "200"</span>
+        case 201:<span class="cov0" title="0">
+                return "201"</span>
+        case 400:<span class="cov0" title="0">
+                return "400"</span>
+        case 404:<span class="cov0" title="0">
+                return "404"</span>
+        case 500:<span class="cov0" title="0">
+                return "500"</span>
+        default:<span class="cov0" title="0">
+                return "other"</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file16" style="display: none">// Code generated by moq; DO NOT EDIT.
+// github.com/matryer/moq
+
+package mocks
+
+import (
+        "context"
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/domain"
+        "sync"
+)
+
+// HeroServiceMock is a mock implementation of rest.HeroService.
+//
+//        func TestSomethingThatUsesHeroService(t *testing.T) {
+//
+//                // make and configure a mocked rest.HeroService
+//                mockedHeroService := &amp;HeroServiceMock{
+//                        GetAllHeroesFunc: func(ctx context.Context) ([]domain.Hero, error) {
+//                                panic("mock out the GetAllHeroes method")
+//                        },
+//                        GetDataSetFunc: func(ctx context.Context) ([][]string, error) {
+//                                panic("mock out the GetDataSet method")
+//                        },
+//                        GetFullHeroInfoFunc: func(ctx context.Context, heroID string) (domain.FullHeroInfo, error) {
+//                                panic("mock out the GetFullHeroInfo method")
+//                        },
+//                        GetHeroFunc: func(ctx context.Context, id string) (domain.Hero, error) {
+//                                panic("mock out the GetHero method")
+//                        },
+//                        GetHeroBenchmarkFunc: func(ctx context.Context, heroID string) (interface{}, error) {
+//                                panic("mock out the GetHeroBenchmark method")
+//                        },
+//                        GetHeroSuggestionFunc: func(ctx context.Context, preferences domain.UserPreferences) ([]domain.Hero, error) {
+//                                panic("mock out the GetHeroSuggestion method")
+//                        },
+//                        SaveHeroesFunc: func(ctx context.Context) error {
+//                                panic("mock out the SaveHeroes method")
+//                        },
+//                }
+//
+//                // use mockedHeroService in code that requires rest.HeroService
+//                // and then make assertions.
+//
+//        }
+type HeroServiceMock struct {
+        // GetAllHeroesFunc mocks the GetAllHeroes method.
+        GetAllHeroesFunc func(ctx context.Context) ([]domain.Hero, error)
+
+        // GetDataSetFunc mocks the GetDataSet method.
+        GetDataSetFunc func(ctx context.Context) ([][]string, error)
+
+        // GetFullHeroInfoFunc mocks the GetFullHeroInfo method.
+        GetFullHeroInfoFunc func(ctx context.Context, heroID string) (domain.FullHeroInfo, error)
+
+        // GetHeroFunc mocks the GetHero method.
+        GetHeroFunc func(ctx context.Context, id string) (domain.Hero, error)
+
+        // GetHeroBenchmarkFunc mocks the GetHeroBenchmark method.
+        GetHeroBenchmarkFunc func(ctx context.Context, heroID string) (interface{}, error)
+
+        // GetHeroSuggestionFunc mocks the GetHeroSuggestion method.
+        GetHeroSuggestionFunc func(ctx context.Context, preferences domain.UserPreferences) ([]domain.Hero, error)
+
+        // SaveHeroesFunc mocks the SaveHeroes method.
+        SaveHeroesFunc func(ctx context.Context) error
+
+        // calls tracks calls to the methods.
+        calls struct {
+                // GetAllHeroes holds details about calls to the GetAllHeroes method.
+                GetAllHeroes []struct {
+                        // Ctx is the ctx argument value.
+                        Ctx context.Context
+                }
+                // GetDataSet holds details about calls to the GetDataSet method.
+                GetDataSet []struct {
+                        // Ctx is the ctx argument value.
+                        Ctx context.Context
+                }
+                // GetFullHeroInfo holds details about calls to the GetFullHeroInfo method.
+                GetFullHeroInfo []struct {
+                        // Ctx is the ctx argument value.
+                        Ctx context.Context
+                        // HeroID is the heroID argument value.
+                        HeroID string
+                }
+                // GetHero holds details about calls to the GetHero method.
+                GetHero []struct {
+                        // Ctx is the ctx argument value.
+                        Ctx context.Context
+                        // ID is the id argument value.
+                        ID string
+                }
+                // GetHeroBenchmark holds details about calls to the GetHeroBenchmark method.
+                GetHeroBenchmark []struct {
+                        // Ctx is the ctx argument value.
+                        Ctx context.Context
+                        // HeroID is the heroID argument value.
+                        HeroID string
+                }
+                // GetHeroSuggestion holds details about calls to the GetHeroSuggestion method.
+                GetHeroSuggestion []struct {
+                        // Ctx is the ctx argument value.
+                        Ctx context.Context
+                        // Preferences is the preferences argument value.
+                        Preferences domain.UserPreferences
+                }
+                // SaveHeroes holds details about calls to the SaveHeroes method.
+                SaveHeroes []struct {
+                        // Ctx is the ctx argument value.
+                        Ctx context.Context
+                }
+        }
+        lockGetAllHeroes      sync.RWMutex
+        lockGetDataSet        sync.RWMutex
+        lockGetFullHeroInfo   sync.RWMutex
+        lockGetHero           sync.RWMutex
+        lockGetHeroBenchmark  sync.RWMutex
+        lockGetHeroSuggestion sync.RWMutex
+        lockSaveHeroes        sync.RWMutex
+}
+
+// GetAllHeroes calls GetAllHeroesFunc.
+func (mock *HeroServiceMock) GetAllHeroes(ctx context.Context) ([]domain.Hero, error) <span class="cov0" title="0">{
+        if mock.GetAllHeroesFunc == nil </span><span class="cov0" title="0">{
+                panic("HeroServiceMock.GetAllHeroesFunc: method is nil but HeroService.GetAllHeroes was just called")</span>
+        }
+        <span class="cov0" title="0">callInfo := struct {
+                Ctx context.Context
+        }{
+                Ctx: ctx,
+        }
+        mock.lockGetAllHeroes.Lock()
+        mock.calls.GetAllHeroes = append(mock.calls.GetAllHeroes, callInfo)
+        mock.lockGetAllHeroes.Unlock()
+        return mock.GetAllHeroesFunc(ctx)</span>
+}
+
+// GetAllHeroesCalls gets all the calls that were made to GetAllHeroes.
+// Check the length with:
+//
+//        len(mockedHeroService.GetAllHeroesCalls())
+func (mock *HeroServiceMock) GetAllHeroesCalls() []struct {
+        Ctx context.Context
+} <span class="cov0" title="0">{
+        var calls []struct {
+                Ctx context.Context
+        }
+        mock.lockGetAllHeroes.RLock()
+        calls = mock.calls.GetAllHeroes
+        mock.lockGetAllHeroes.RUnlock()
+        return calls
+}</span>
+
+// GetDataSet calls GetDataSetFunc.
+func (mock *HeroServiceMock) GetDataSet(ctx context.Context) ([][]string, error) <span class="cov0" title="0">{
+        if mock.GetDataSetFunc == nil </span><span class="cov0" title="0">{
+                panic("HeroServiceMock.GetDataSetFunc: method is nil but HeroService.GetDataSet was just called")</span>
+        }
+        <span class="cov0" title="0">callInfo := struct {
+                Ctx context.Context
+        }{
+                Ctx: ctx,
+        }
+        mock.lockGetDataSet.Lock()
+        mock.calls.GetDataSet = append(mock.calls.GetDataSet, callInfo)
+        mock.lockGetDataSet.Unlock()
+        return mock.GetDataSetFunc(ctx)</span>
+}
+
+// GetDataSetCalls gets all the calls that were made to GetDataSet.
+// Check the length with:
+//
+//        len(mockedHeroService.GetDataSetCalls())
+func (mock *HeroServiceMock) GetDataSetCalls() []struct {
+        Ctx context.Context
+} <span class="cov0" title="0">{
+        var calls []struct {
+                Ctx context.Context
+        }
+        mock.lockGetDataSet.RLock()
+        calls = mock.calls.GetDataSet
+        mock.lockGetDataSet.RUnlock()
+        return calls
+}</span>
+
+// GetFullHeroInfo calls GetFullHeroInfoFunc.
+func (mock *HeroServiceMock) GetFullHeroInfo(ctx context.Context, heroID string) (domain.FullHeroInfo, error) <span class="cov0" title="0">{
+        if mock.GetFullHeroInfoFunc == nil </span><span class="cov0" title="0">{
+                panic("HeroServiceMock.GetFullHeroInfoFunc: method is nil but HeroService.GetFullHeroInfo was just called")</span>
+        }
+        <span class="cov0" title="0">callInfo := struct {
+                Ctx    context.Context
+                HeroID string
+        }{
+                Ctx:    ctx,
+                HeroID: heroID,
+        }
+        mock.lockGetFullHeroInfo.Lock()
+        mock.calls.GetFullHeroInfo = append(mock.calls.GetFullHeroInfo, callInfo)
+        mock.lockGetFullHeroInfo.Unlock()
+        return mock.GetFullHeroInfoFunc(ctx, heroID)</span>
+}
+
+// GetFullHeroInfoCalls gets all the calls that were made to GetFullHeroInfo.
+// Check the length with:
+//
+//        len(mockedHeroService.GetFullHeroInfoCalls())
+func (mock *HeroServiceMock) GetFullHeroInfoCalls() []struct {
+        Ctx    context.Context
+        HeroID string
+} <span class="cov0" title="0">{
+        var calls []struct {
+                Ctx    context.Context
+                HeroID string
+        }
+        mock.lockGetFullHeroInfo.RLock()
+        calls = mock.calls.GetFullHeroInfo
+        mock.lockGetFullHeroInfo.RUnlock()
+        return calls
+}</span>
+
+// GetHero calls GetHeroFunc.
+func (mock *HeroServiceMock) GetHero(ctx context.Context, id string) (domain.Hero, error) <span class="cov8" title="1">{
+        if mock.GetHeroFunc == nil </span><span class="cov0" title="0">{
+                panic("HeroServiceMock.GetHeroFunc: method is nil but HeroService.GetHero was just called")</span>
+        }
+        <span class="cov8" title="1">callInfo := struct {
+                Ctx context.Context
+                ID  string
+        }{
+                Ctx: ctx,
+                ID:  id,
+        }
+        mock.lockGetHero.Lock()
+        mock.calls.GetHero = append(mock.calls.GetHero, callInfo)
+        mock.lockGetHero.Unlock()
+        return mock.GetHeroFunc(ctx, id)</span>
+}
+
+// GetHeroCalls gets all the calls that were made to GetHero.
+// Check the length with:
+//
+//        len(mockedHeroService.GetHeroCalls())
+func (mock *HeroServiceMock) GetHeroCalls() []struct {
+        Ctx context.Context
+        ID  string
+} <span class="cov0" title="0">{
+        var calls []struct {
+                Ctx context.Context
+                ID  string
+        }
+        mock.lockGetHero.RLock()
+        calls = mock.calls.GetHero
+        mock.lockGetHero.RUnlock()
+        return calls
+}</span>
+
+// GetHeroBenchmark calls GetHeroBenchmarkFunc.
+func (mock *HeroServiceMock) GetHeroBenchmark(ctx context.Context, heroID string) (interface{}, error) <span class="cov0" title="0">{
+        if mock.GetHeroBenchmarkFunc == nil </span><span class="cov0" title="0">{
+                panic("HeroServiceMock.GetHeroBenchmarkFunc: method is nil but HeroService.GetHeroBenchmark was just called")</span>
+        }
+        <span class="cov0" title="0">callInfo := struct {
+                Ctx    context.Context
+                HeroID string
+        }{
+                Ctx:    ctx,
+                HeroID: heroID,
+        }
+        mock.lockGetHeroBenchmark.Lock()
+        mock.calls.GetHeroBenchmark = append(mock.calls.GetHeroBenchmark, callInfo)
+        mock.lockGetHeroBenchmark.Unlock()
+        return mock.GetHeroBenchmarkFunc(ctx, heroID)</span>
+}
+
+// GetHeroBenchmarkCalls gets all the calls that were made to GetHeroBenchmark.
+// Check the length with:
+//
+//        len(mockedHeroService.GetHeroBenchmarkCalls())
+func (mock *HeroServiceMock) GetHeroBenchmarkCalls() []struct {
+        Ctx    context.Context
+        HeroID string
+} <span class="cov0" title="0">{
+        var calls []struct {
+                Ctx    context.Context
+                HeroID string
+        }
+        mock.lockGetHeroBenchmark.RLock()
+        calls = mock.calls.GetHeroBenchmark
+        mock.lockGetHeroBenchmark.RUnlock()
+        return calls
+}</span>
+
+// GetHeroSuggestion calls GetHeroSuggestionFunc.
+func (mock *HeroServiceMock) GetHeroSuggestion(ctx context.Context, preferences domain.UserPreferences) ([]domain.Hero, error) <span class="cov0" title="0">{
+        if mock.GetHeroSuggestionFunc == nil </span><span class="cov0" title="0">{
+                panic("HeroServiceMock.GetHeroSuggestionFunc: method is nil but HeroService.GetHeroSuggestion was just called")</span>
+        }
+        <span class="cov0" title="0">callInfo := struct {
+                Ctx         context.Context
+                Preferences domain.UserPreferences
+        }{
+                Ctx:         ctx,
+                Preferences: preferences,
+        }
+        mock.lockGetHeroSuggestion.Lock()
+        mock.calls.GetHeroSuggestion = append(mock.calls.GetHeroSuggestion, callInfo)
+        mock.lockGetHeroSuggestion.Unlock()
+        return mock.GetHeroSuggestionFunc(ctx, preferences)</span>
+}
+
+// GetHeroSuggestionCalls gets all the calls that were made to GetHeroSuggestion.
+// Check the length with:
+//
+//        len(mockedHeroService.GetHeroSuggestionCalls())
+func (mock *HeroServiceMock) GetHeroSuggestionCalls() []struct {
+        Ctx         context.Context
+        Preferences domain.UserPreferences
+} <span class="cov0" title="0">{
+        var calls []struct {
+                Ctx         context.Context
+                Preferences domain.UserPreferences
+        }
+        mock.lockGetHeroSuggestion.RLock()
+        calls = mock.calls.GetHeroSuggestion
+        mock.lockGetHeroSuggestion.RUnlock()
+        return calls
+}</span>
+
+// SaveHeroes calls SaveHeroesFunc.
+func (mock *HeroServiceMock) SaveHeroes(ctx context.Context) error <span class="cov0" title="0">{
+        if mock.SaveHeroesFunc == nil </span><span class="cov0" title="0">{
+                panic("HeroServiceMock.SaveHeroesFunc: method is nil but HeroService.SaveHeroes was just called")</span>
+        }
+        <span class="cov0" title="0">callInfo := struct {
+                Ctx context.Context
+        }{
+                Ctx: ctx,
+        }
+        mock.lockSaveHeroes.Lock()
+        mock.calls.SaveHeroes = append(mock.calls.SaveHeroes, callInfo)
+        mock.lockSaveHeroes.Unlock()
+        return mock.SaveHeroesFunc(ctx)</span>
+}
+
+// SaveHeroesCalls gets all the calls that were made to SaveHeroes.
+// Check the length with:
+//
+//        len(mockedHeroService.SaveHeroesCalls())
+func (mock *HeroServiceMock) SaveHeroesCalls() []struct {
+        Ctx context.Context
+} <span class="cov0" title="0">{
+        var calls []struct {
+                Ctx context.Context
+        }
+        mock.lockSaveHeroes.RLock()
+        calls = mock.calls.SaveHeroes
+        mock.lockSaveHeroes.RUnlock()
+        return calls
+}</span>
+</pre>
+		
+		<pre class="file" id="file17" style="display: none">package rest
+
+import (
+        "github.com/gin-gonic/gin"
+        "github.com/prometheus/client_golang/prometheus/promhttp"
+)
+
+func Routes(handler *Handler) *gin.Engine <span class="cov0" title="0">{
+        //Set up the logger based on the environment
+        logger, err := setupLogger()
+        if err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+
+        <span class="cov0" title="0">r := gin.Default()
+
+        // Use the custom logging middleware for all routes
+        r.Use(loggingMiddleware(logger))
+        // Use the MetricsMiddleware
+        r.Use(MetricsMiddleware())
+
+        // Ping
+        r.GET("/ping", handler.Ping)
+
+        // API endpoint to fetch all heroes
+        r.GET("/api/heroes", handler.GetAllHeroes)
+        // API endpoint to suggest a random hero based on user preferences
+        r.POST("/api/hero-picker", handler.GetHeroSuggestion)
+        r.GET("/api/dataset", handler.GetDataSet)
+        r.POST("/api/save-heroes", handler.SaveHeroes)
+        r.GET("/api/hero/:id", handler.GetHero)
+        r.GET("/api/hero/:id/benchmark", handler.GetHeroBenchmark)
+        r.GET("/api/hero/:id/full", handler.GetFullHeroInfo)
+
+        //Monitoring
+        r.GET("/metrics", gin.WrapH(promhttp.Handler()))
+
+        return r</span>
+}
+</pre>
+		
+		<pre class="file" id="file18" style="display: none">package rest
+
+import (
+        "fmt"
+
+        "github.com/gin-gonic/gin/binding"
+        "github.com/go-playground/validator/v10"
+
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/domain"
+        "github.com/jizambrana5/dota2-hero-picker/internal/pkg/lib/errors"
+)
+
+const (
+        required  = "required"
+        dive      = "dive"
+        attribute = "attribute"
+        role      = "role"
+        rankname  = "rank_name"
+)
+
+type CustomValidator struct {
+        v *validator.Validate
+}
+
+func (cv *CustomValidator) ValidateStruct(obj interface{}) error <span class="cov0" title="0">{
+        return cv.v.Struct(obj)
+}</span>
+
+func (cv *CustomValidator) Engine() interface{} <span class="cov0" title="0">{
+        return cv.v
+}</span>
+
+func SetupValidators() error <span class="cov0" title="0">{
+        // Create a new validator instance
+        v := validator.New()
+
+        // Register custom validation functions for roles, rank names, and attributes
+        err := v.RegisterValidation("role", validateRole)
+        if err != nil </span><span class="cov0" title="0">{
+                return errors.Validators
+        }</span>
+        <span class="cov0" title="0">err = v.RegisterValidation("rank_name", validateRankName)
+        if err != nil </span><span class="cov0" title="0">{
+                return errors.Validators
+        }</span>
+        <span class="cov0" title="0">err = v.RegisterValidation("attribute", validateAttribute)
+        if err != nil </span><span class="cov0" title="0">{
+                return errors.Validators
+        }</span>
+
+        // Set the custom validator for Gin
+        <span class="cov0" title="0">binding.Validator = &amp;CustomValidator{v}
+        return nil</span>
+}
+
+func validateRole(fl validator.FieldLevel) bool <span class="cov0" title="0">{
+        // Convert the field value to the Role type
+        roleValue := domain.Role(fl.Field().String())
+
+        // Check if the roleValue is one of the valid rolesreturn roleValue.IsValid()
+        return roleValue.IsValid()
+}</span>
+
+func validateRankName(fl validator.FieldLevel) bool <span class="cov0" title="0">{
+        // Convert the field value to the Role type
+        rankName := domain.RankName(fl.Field().String())
+
+        // Check if the rankName is one of the valid rank name return roleValue.IsValid()
+        return rankName.IsValid()
+}</span>
+
+func validateAttribute(fl validator.FieldLevel) bool <span class="cov0" title="0">{
+        // Convert the field value to the Role type
+        attr := domain.Attribute(fl.Field().String())
+
+        // Check if the attr value is one of the valid attributes roleValue.IsValid()
+        return attr.IsValid()
+}</span>
+
+func handleShouldBindJSONErrors(validationErrors validator.ValidationErrors) map[string]string <span class="cov0" title="0">{
+        errorMsgs := make(map[string]string)
+        for _, e := range validationErrors </span><span class="cov0" title="0">{
+                // You can customize the error messages based on the field and tag
+                switch e.Tag() </span>{
+                case required:<span class="cov0" title="0">
+                        errorMsgs[e.Field()] = fmt.Sprintf("%s is required", e.Field())</span>
+                case dive:<span class="cov0" title="0"></span>
+                        // Handle errors for elements inside an array, if needed
+                case attribute:<span class="cov0" title="0">
+                        errorMsgs[e.Field()] = fmt.Sprintf("%s is not a valid attribute", e.Field())</span>
+                case role:<span class="cov0" title="0">
+                        errorMsgs[e.Field()] = fmt.Sprintf("%s is not a valid role", e.Field())</span>
+                case rankname:<span class="cov0" title="0">
+                        errorMsgs[e.Field()] = fmt.Sprintf("%s is not a valid rank name", e.Field())</span>
+                }
+        }
+        <span class="cov0" title="0">return errorMsgs</span>
+}
+</pre>
 		
 		</div>
 	</body>
